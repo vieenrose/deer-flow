@@ -15,7 +15,17 @@ from .request_admission import JinaAdmissionError, get_admission
 
 logger = logging.getLogger(__name__)
 
+# Default Jina Reader endpoint. Override with JINA_READER_BASE_URL to point
+# at a self-hosted Reader-compatible instance (e.g. http://localhost:8080)
+# and keep the whole fetch path local — no traffic to r.jina.ai then.
+DEFAULT_READER_BASE_URL = "https://r.jina.ai/"
+
 _api_key_warned = False
+
+
+def get_reader_base_url() -> str:
+    base_url = os.getenv("JINA_READER_BASE_URL", "").strip().rstrip("/")
+    return base_url or DEFAULT_READER_BASE_URL.rstrip("/")
 
 
 _DAY = r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)"
@@ -209,11 +219,11 @@ class JinaClient:
                                         request_timeout = min(timeout, remaining) if remaining is not None else timeout
                                         if max_response_bytes is None and admission is None:
                                             attempts += 1
-                                            response = await client.post("https://r.jina.ai/", headers=headers, json=data, timeout=request_timeout)
+                                            response = await client.post(f"{get_reader_base_url()}/", headers=headers, json=data, timeout=request_timeout)
                                             response_text = response.text
                                         else:
                                             attempts += 1
-                                            async with client.stream("POST", "https://r.jina.ai/", headers=headers, json=data, timeout=request_timeout) as response:
+                                            async with client.stream("POST", f"{get_reader_base_url()}/", headers=headers, json=data, timeout=request_timeout) as response:
                                                 content = bytearray()
                                                 # Count decoded bytes before retaining a chunk; HTTPX
                                                 # decompressor allocations remain outside the cap.
