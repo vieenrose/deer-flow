@@ -224,6 +224,8 @@ services:
 
   # ── Sandbox Provisioner (optional, Kubernetes mode) ────────────────────────
   provisioner:
+    profiles:
+      - k8s
     build:
       context: ./provisioner
       dockerfile: Dockerfile
