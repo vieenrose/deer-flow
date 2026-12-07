@@ -179,7 +179,7 @@ export function rehypeClobberFragments() {
 
 const sharedRemarkPlugins = [
   [remarkGfm, { singleTilde: false }],
-  [remarkMath, { singleDollarTextMath: true }],
+  [remarkMath, { singleDollarTextMath: false }],
 ] as StreamdownProps["remarkPlugins"];
 
 export const streamdownRenderingPlugins = {
